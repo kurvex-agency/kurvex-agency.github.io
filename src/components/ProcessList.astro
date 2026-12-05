@@ -29,7 +29,7 @@ const d = t(lang);
 
 <style>
   .in { display: grid; gap: 48px; align-items: start; }
-  .side { display: grid; gap: 20px; position: sticky; top: calc(var(--nav-h) + 32px); }
+  .side { display: grid; gap: 20px; }
   .tl { position: relative; padding-inline-start: 40px; display: grid; gap: 40px; }
   .tl::before { content: ''; position: absolute; inset-inline-start: 7px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
   .fill { position: absolute; inset-inline-start: 7px; top: 8px; width: 1px; height: 0; background: var(--grad); }
@@ -41,5 +41,7 @@ const d = t(lang);
   .get span { font-size: 13px; color: var(--fg-3); }
   @media (min-width: 900px) {
     .in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; }
+    /* Only when the heading has its own column; stacked, it would ride over the steps. */
+    .side { position: sticky; top: calc(var(--nav-h) + 32px); }
   }
 </style>

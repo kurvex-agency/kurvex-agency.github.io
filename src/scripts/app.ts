@@ -198,12 +198,12 @@ function setupServices() {
 function setupParallax() {
   if (reduced) return;
   qsa('[data-parallax]').forEach((el) => {
+    // Whole elements drift; nothing is scaled, so a framed mock never spills over the copy below it.
     const f = parseFloat(el.dataset.parallax || '0.1');
-    const framed = !!el.closest('.frame');
     gsap.fromTo(
       el,
-      { yPercent: -f * 60, scale: framed ? 1.1 : 1 },
-      { yPercent: f * 60, scale: framed ? 1.1 : 1, ease: 'none', scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true } },
+      { yPercent: -f * 60 },
+      { yPercent: f * 60, ease: 'none', scrollTrigger: { trigger: el.parentElement || el, start: 'top bottom', end: 'bottom top', scrub: true } },
     );
   });
 }

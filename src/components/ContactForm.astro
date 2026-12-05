@@ -63,4 +63,7 @@ const tpl = JSON.stringify({ greeting: f.greeting, iam: f.iam, from: f.from, int
   .chip input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 3px; }
   button { justify-self: start; margin-top: 8px; }
   .note { font-size: 14px; color: var(--fg-3); max-width: 36em; }
+  @media (max-width: 480px) {
+    button { justify-self: stretch; width: 100%; }
+  }
 </style>

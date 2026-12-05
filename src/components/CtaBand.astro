@@ -44,4 +44,8 @@ const d = t(lang);
   .phones { color: var(--fg-3); font-size: 16px; }
   .phones a { color: var(--fg-2); margin-inline: 6px; }
   .sep { color: var(--fg-3); }
+  @media (max-width: 480px) {
+    .actions { justify-self: stretch; flex-direction: column; gap: 12px; }
+    .actions .btn { width: 100%; }
+  }
 </style>

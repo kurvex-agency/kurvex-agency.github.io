@@ -70,6 +70,14 @@ const d = t(lang);
     .visual :global(.orb) { width: min(58vw, 320px); }
     .in { padding-top: 0; }
   }
+  @media (max-width: 639px) {
+    .scroll { display: none; }
+    .fields { gap: 6px 20px; }
+  }
+  @media (max-width: 480px) {
+    .actions { justify-self: stretch; flex-direction: column; gap: 12px; }
+    .actions .btn { width: 100%; }
+  }
   @media (min-width: 1024px) {
     .in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; padding-block: 24px 56px; }
   }
