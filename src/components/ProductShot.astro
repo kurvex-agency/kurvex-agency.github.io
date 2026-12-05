@@ -1,33 +1,49 @@
 ---
 // A product's real screens on its Work card: the desktop screenshot fills the frame like the drawn mocks,
-// with the phone version standing at the inline end and cut by the frame's lower edge.
-// On a narrow card the desktop shot is enlarged and cropped so its figures stay readable.
+// with the phone version standing at the inline end and cut by the frame's lower edge just under its
+// tab bar. On a narrow card the desktop shot is enlarged and cropped so its figures stay readable.
+// The phone's size and place are worked out from the two images, so any cover shape works.
 import { Image } from 'astro:assets';
-import { shot, type Project } from '../data/projects';
+import { shot, widthsFor, type Project } from '../data/projects';
 import type { Lang } from '../i18n/ui';
 
 interface Props { project: Project; lang: Lang }
 const { project, lang } = Astro.props;
 const media = project.media!;
 const alt = project.text[lang].alt ?? {};
+const cover = shot(project.slug, lang, media.cover.name);
+const phone = shot(project.slug, lang, media.phone);
+
+const ch = (cover.height / cover.width) * 100; // card height, in % of its width
+const pr = phone.height / phone.width + 0.075; // phone height per unit of width, bezel included
+const shown = 0.96; // share of the phone above the lower edge
+// Wide card: the phone starts 6% below the top edge, at most a fifth of the card wide.
+const pw = Math.min(20, (ch - 6) / shown / pr);
+const pt = ch - shown * pw * pr;
+// Narrow card: a 4:3 crop of the enlarged cover, and a larger phone.
+const zoom = Math.max(160, (76 / ch) * 100);
+const npw = 31;
+const npt = 75 - shown * npw * pr;
+const vars = `--pw:${pw.toFixed(2)}cqw;--pt:${pt.toFixed(2)}cqw;--zoom:${zoom.toFixed(1)}%;--npw:${npw}cqw;--npt:${npt.toFixed(2)}cqw`;
 ---
 
-<div class="ps-c">
-  <div class="ps">
+<div class="ps-c" style={vars}>
+  {/* Laid out in the screenshot's own direction, so a crop starts where its screen starts. */}
+  <div class="ps" dir={media.cover.rtl ? 'rtl' : 'ltr'}>
     <Image
       class="desk"
-      src={shot(project.slug, lang, media.cover)}
-      alt={alt[media.cover] ?? project.text[lang].name}
-      widths={[640, 960, 1280, 1600, 2000, 2400]}
-      sizes="(max-width: 600px) 150vw, (max-width: 1360px) 92vw, 1240px"
+      src={cover}
+      alt={alt[media.cover.name] ?? project.text[lang].name}
+      widths={widthsFor(cover, [640, 960, 1280, 1600, 2000, 2400])}
+      sizes="(max-width: 600px) 180vw, (max-width: 1360px) 92vw, 1240px"
       quality={85}
     />
     <div class="phone">
       <Image
-        src={shot(project.slug, lang, media.phone)}
+        src={phone}
         alt={alt[media.phone] ?? ''}
-        widths={[300, 600, 900]}
-        sizes="(max-width: 600px) 31vw, (max-width: 1360px) 21vw, 280px"
+        widths={widthsFor(phone, [300, 600, 900])}
+        sizes="(max-width: 600px) 31vw, (max-width: 1360px) 20vw, 260px"
         quality={85}
       />
     </div>
@@ -39,21 +55,21 @@ const alt = project.text[lang].alt ?? {};
   .ps { position: relative; overflow: hidden; }
   .ps :global(.desk) { width: 100%; height: auto; }
   .phone {
+    --w: var(--pw);
     position: absolute;
     inset-inline-end: 5cqw;
-    top: 20cqw;
-    width: 20cqw;
-    padding: 0.75cqw;
-    border-radius: 3.2cqw;
+    top: var(--pt);
+    width: var(--w);
+    padding: calc(var(--w) * 0.0375);
+    border-radius: calc(var(--w) * 0.16);
     background: #0c1434;
     border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 2cqw 5cqw -0.5cqw rgba(4, 7, 24, 0.7);
   }
-  .phone :global(img) { width: 100%; height: auto; border-radius: 2.5cqw; }
+  .phone :global(img) { width: 100%; height: auto; border-radius: calc(var(--w) * 0.125); }
   @container (max-width: 560px) {
     .ps { aspect-ratio: 4 / 3; }
-    .ps :global(.desk) { width: 160%; max-width: none; }
-    .phone { inset-inline-end: 6cqw; top: 11cqw; width: 31cqw; padding: 1.1cqw; border-radius: 5cqw; }
-    .phone :global(img) { border-radius: 3.9cqw; }
+    .ps :global(.desk) { width: var(--zoom); max-width: none; }
+    .phone { --w: var(--npw); inset-inline-end: 6cqw; top: var(--npt); }
   }
 </style>

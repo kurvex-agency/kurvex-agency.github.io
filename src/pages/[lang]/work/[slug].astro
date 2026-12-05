@@ -6,7 +6,7 @@ import CtaBand from '../../../components/CtaBand.astro';
 import MockErp from '../../../components/mocks/MockErp.astro';
 import MockShop from '../../../components/mocks/MockShop.astro';
 import MockApp from '../../../components/mocks/MockApp.astro';
-import { projects, shot, type Project } from '../../../data/projects';
+import { projects, shot, widthsFor, type Project } from '../../../data/projects';
 import { techByTitle } from '../../../data/tech';
 import { site, href, waLink } from '../../../data/site';
 import { langs, t, fmt, type Lang } from '../../../i18n/ui';
@@ -25,7 +25,7 @@ const Mock = project.mock ? mocks[project.mock] : null;
 const media = project.media;
 const img = (name: string) => shot(project.slug, lang, name);
 const alt = x.alt ?? {};
-const screens = media ? media.screens.map((name, i) => ({ name, caption: x.screens?.[i] })) : [];
+const screens = media ? media.screens.map((s, i) => ({ ...s, img: img(s.name), caption: x.screens?.[i] })) : [];
 if (screens.some((s) => !s.caption)) throw new Error(`${lang}/${project.slug}: every screenshot in media.screens needs a caption`);
 const demo = project.product ? waLink(site.whatsapp, fmt(d.work.demoText, { name: x.name })) : null;
 ---
@@ -51,9 +51,9 @@ const demo = project.product ? waLink(site.whatsapp, fmt(d.work.demoText, { name
       {media ? (
         <Image
           class="cover"
-          src={img(media.cover)}
-          alt={alt[media.cover] ?? x.name}
-          widths={[640, 960, 1280, 1600, 2000, 2400]}
+          src={img(media.cover.name)}
+          alt={alt[media.cover.name] ?? x.name}
+          widths={widthsFor(img(media.cover.name), [640, 960, 1280, 1600, 2000, 2400])}
           sizes="(max-width: 1360px) 92vw, 1240px"
           loading="eager"
           fetchpriority="high"
@@ -83,21 +83,22 @@ const demo = project.product ? waLink(site.whatsapp, fmt(d.work.demoText, { name
       <div class="wrap">
         <h2 class="t-2 screens-h">{d.work.screens}</h2>
         <ul class="grid">
-          {screens.map(({ name, caption }) => (
-            <li>
+          {screens.map((s) => (
+            <li class:list={[{ wide: s.wide }]}>
               <figure>
                 <div class="frame">
                   <Image
-                    src={img(name)}
-                    alt={`${x.name}: ${caption!.title}`}
-                    widths={[640, 960, 1280, 1600]}
-                    sizes="(max-width: 899px) 92vw, (max-width: 1360px) 46vw, 620px"
+                    class:list={[{ rtl: s.rtl }]}
+                    src={s.img}
+                    alt={`${x.name}: ${s.caption!.title}`}
+                    widths={widthsFor(s.img, [640, 960, 1280, 1600, 2000])}
+                    sizes={s.wide ? '(max-width: 1360px) 92vw, 1240px' : '(max-width: 899px) 92vw, (max-width: 1360px) 46vw, 620px'}
                     quality={85}
                   />
                 </div>
                 <figcaption>
-                  <span class="cap-t">{caption!.title}</span>
-                  <span class="cap-x">{caption!.text}</span>
+                  <span class="cap-t">{s.caption!.title}</span>
+                  <span class="cap-x">{s.caption!.text}</span>
                 </figcaption>
               </figure>
             </li>
@@ -110,7 +111,7 @@ const demo = project.product ? waLink(site.whatsapp, fmt(d.work.demoText, { name
               <div class="stage">
                 {media.phones.map((name) => (
                   <div class="device">
-                    <Image src={img(name)} alt={alt[name] ?? x.phones!.title} widths={[300, 600, 900]} sizes="(max-width: 699px) 64vw, 290px" quality={85} />
+                    <Image src={img(name)} alt={alt[name] ?? x.phones!.title} widths={widthsFor(img(name), [300, 600, 900])} sizes="(max-width: 699px) 64vw, 290px" quality={85} />
                   </div>
                 ))}
               </div>
@@ -178,6 +179,9 @@ const demo = project.product ? waLink(site.whatsapp, fmt(d.work.demoText, { name
   .grid { display: grid; gap: 48px; }
   figure { margin: 0; }
   figure :global(img) { width: 100%; height: auto; }
+  /* Side-by-side screens share one shape, cropped from the top and from the side the screen starts on. */
+  .grid li:not(.wide) :global(img) { aspect-ratio: 2.3; object-fit: cover; object-position: left top; }
+  .grid li:not(.wide) :global(img.rtl) { object-position: right top; }
   figcaption { display: grid; gap: 6px; margin-top: 18px; max-width: 36em; }
   .cap-t { font: 600 var(--t-3) / 1.2 var(--display); letter-spacing: -0.02em; }
   html[dir='rtl'] .cap-t { letter-spacing: 0; line-height: 1.5; }
@@ -226,5 +230,6 @@ const demo = project.product ? waLink(site.whatsapp, fmt(d.work.demoText, { name
   @media (min-width: 900px) {
     .cols { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px 40px; }
+    .grid .wide { grid-column: 1 / -1; }
   }
 </style>

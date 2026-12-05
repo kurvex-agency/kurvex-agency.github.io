@@ -4,17 +4,24 @@ import type { Lang } from '../i18n/ui';
 // Our own product first, then showcase builds from the studio. Extend with client projects as they
 // launch: add an entry here with a mock or screenshots, and the Work pages update in all languages.
 
-// Screenshots live in src/assets/work/<slug>/<lang>/<name>.webp, one set per language, so each
-// language's page shows the product in that language. Astro resizes them at build time.
-const images = import.meta.glob<ImageMetadata>('../assets/work/*/*/*.{webp,png,jpg}', { eager: true, import: 'default' });
+// Screenshots live in src/assets/work/<slug>/<name>.webp. A copy in src/assets/work/<slug>/<lang>/
+// takes its place on that language's pages. Astro resizes them at build time.
+const images = import.meta.glob<ImageMetadata>('../assets/work/**/*.{webp,png,jpg}', { eager: true, import: 'default' });
 
 export const shot = (slug: string, lang: Lang, name: string): ImageMetadata => {
-  const hit = Object.entries(images).find(([path]) => path.startsWith(`../assets/work/${slug}/${lang}/${name}.`));
-  if (!hit) throw new Error(`Missing screenshot src/assets/work/${slug}/${lang}/${name}`);
-  return hit[1];
+  const find = (dir: string) => Object.entries(images).find(([path]) => path.startsWith(`${dir}/${name}.`))?.[1];
+  const img = find(`../assets/work/${slug}/${lang}`) ?? find(`../assets/work/${slug}`);
+  if (!img) throw new Error(`Missing screenshot ${name} in src/assets/work/${slug}/`);
+  return img;
 };
 
+/** srcset widths for an image, never wider than the image itself. */
+export const widthsFor = (img: ImageMetadata, widths: number[]) => [...widths.filter((w) => w < img.width), img.width];
+
 export type Caption = { title: string; text: string };
+
+/** A screenshot in the Screens section. rtl: taken in Kurdish or Arabic. wide: spans both columns. */
+export type Screen = { name: string; rtl?: boolean; wide?: boolean };
 
 export type ProjectText = {
   name: string;
@@ -38,7 +45,7 @@ export type Project = {
   /** A drawn sample screen, for showcase builds. */
   mock?: 'erp' | 'shop' | 'app';
   /** Real screenshots by name (see shot()): the cover and a phone for the card, then the Screens section. */
-  media?: { cover: string; phone: string; screens: string[]; phones: string[] };
+  media?: { cover: Screen; phone: string; screens: Screen[]; phones: string[] };
   tech: string[];
   text: Record<Lang, ProjectText>;
 };
@@ -49,9 +56,15 @@ export const projects: Project[] = [
     year: '2026',
     product: true,
     media: {
-      cover: 'dashboard',
+      cover: { name: 'dashboard' },
       phone: 'phone-pos',
-      screens: ['pos', 'units', 'debts', 'reports'],
+      screens: [
+        { name: 'home' },
+        { name: 'products', rtl: true },
+        { name: 'money-box', rtl: true, wide: true },
+        { name: 'reports', rtl: true },
+        { name: 'repairs', rtl: true },
+      ],
       phones: ['phone-home', 'phone-pos', 'phone-dark'],
     },
     tech: ['Bun', 'TypeScript', 'Elysia', 'Drizzle', 'PostgreSQL'],
@@ -75,10 +88,11 @@ export const projects: Project[] = [
           'Kurdish, Arabic and English, a dark theme and a phone layout',
         ],
         screens: [
-          { title: 'The till', text: 'Scan a phone’s IMEI or an accessory’s barcode. The owner sees the cost and profit of each line, and the total reads in dinars and dollars.' },
-          { title: 'Phones by IMEI', text: 'Every handset one by one: where it is, which delivery brought it, what it cost and its condition.' },
-          { title: 'Debts', text: 'Who owes the shop, for how long, and the day they promised to pay. A missed promise is marked late.' },
-          { title: 'Reports', text: 'Sales, profit, returns and money taken for any period, day by day.' },
+          { title: 'Home', text: 'A tile for each part of the shop, in groups for selling, stock, and people and money. Each person sees only the tiles the owner allows.' },
+          { title: 'Products', text: 'Phones by IMEI, accessories by quantity, and services, each with its price, cost and stock. Products can be imported from Excel and labels printed.' },
+          { title: 'Money box', text: 'Dinars and dollar notes in the drawer and money in the bank, worked out from every sale, expense and payment. Counting the drawer shows whether it matches the records.' },
+          { title: 'Reports', text: 'Sales, profit, returns, discounts and money taken for any period, and what is still owed on credit.' },
+          { title: 'Repairs', text: 'Phones sent out to repair shops: where each one is, since when, and who to call. A phone past its due day is marked late.' },
         ],
         phones: {
           title: 'On a phone',
@@ -110,10 +124,11 @@ export const projects: Project[] = [
           'الكردية والعربية والإنجليزية، ووضع داكن، وتصميم للهاتف',
         ],
         screens: [
-          { title: 'الكاشير', text: 'امسح رقم IMEI للهاتف أو باركود الإكسسوار. يرى المالك تكلفة كل سطر وربحه، ويظهر الإجمالي بالدينار والدولار.' },
-          { title: 'الهواتف برقم IMEI', text: 'كل جهاز على حدة: أين هو، وأي شحنة جاء بها، وكم كلّف، وما حالته.' },
-          { title: 'الديون', text: 'من يدين للمحل، ومنذ متى، واليوم الذي وعد فيه بالدفع. الوعد الفائت يُعلَّم متأخرًا.' },
-          { title: 'التقارير', text: 'المبيعات والأرباح والمرتجعات والمال المستلم لأي فترة، يومًا بيوم.' },
+          { title: 'الشاشة الرئيسية', text: 'مربع لكل قسم من المحل، في مجموعات البيع والبضاعة والزبائن والمال. لا يرى كل شخص إلا المربعات التي يسمح بها المالك.' },
+          { title: 'المنتجات', text: 'الهواتف برقم IMEI، والإكسسوارات بالكمية، والخدمات، لكل منها سعره وتكلفته ومخزونه. يمكن استيراد المنتجات من إكسل وطباعة ملصقاتها.' },
+          { title: 'صندوق النقد', text: 'الدينار وأوراق الدولار في الصندوق والمال في البنك، محسوبة من كل بيع ومصروف ودفعة. ويُظهر جرد الصندوق هل يطابق المال السجلات.' },
+          { title: 'التقارير', text: 'المبيعات والأرباح والمرتجعات والخصومات والمال المستلم لأي فترة، وما بيع بالدَّين ولم يُسدَّد بعد.' },
+          { title: 'الصيانة', text: 'الهواتف المرسلة إلى محلات الصيانة: أين كل هاتف، ومنذ متى، ومن يُتّصل به. الهاتف الذي تجاوز موعده يُعلَّم متأخرًا.' },
         ],
         phones: {
           title: 'على الهاتف',
@@ -145,10 +160,11 @@ export const projects: Project[] = [
           'کوردی، عەرەبی و ئینگلیزی، ڕووکاری تاریک و دیزاین بۆ مۆبایل',
         ],
         screens: [
-          { title: 'کاشێر', text: 'IMEI ی مۆبایل یان بارکۆدی ئێکسسوار سکان بکە. خاوەنکار تێچوو و قازانجی هەر دێڕێک دەبینێت، و کۆی گشتی بە دینار و دۆلار پیشان دەدرێت.' },
-          { title: 'مۆبایلەکان بە IMEI', text: 'هەر ئامێرێک بە جیا: لە کوێیە، بە کام بار هاتووە، چەندی تێچووە و لە چ بارودۆخێکدایە.' },
-          { title: 'قەرزەکان', text: 'کێ قەرزاری دوکانە، لە کەیەوە، و ئەو ڕۆژەی بەڵێنی داوە پارەکە بداتەوە. بەڵێنی بەسەرچوو وەک دواکەوتوو نیشان دەکرێت.' },
-          { title: 'ڕاپۆرتەکان', text: 'فرۆشتن، قازانج، گەڕاندنەوە و پارەی وەرگیراو بۆ هەر ماوەیەک، ڕۆژ بە ڕۆژ.' },
+          { title: 'شاشەی سەرەکی', text: 'خانەیەک بۆ هەر بەشێکی دوکان، لە کۆمەڵەکانی فرۆشتن، کۆگا، و کەسەکان و پارەدا. هەر کەسێک تەنها ئەو خانانە دەبینێت کە خاوەنکار ڕێگەی پێداوە.' },
+          { title: 'کاڵاکان', text: 'مۆبایل بە IMEI، ئێکسسوارات بە بڕ، و خزمەتگوزاری، هەر یەکەیان بە نرخ، تێچوو و کۆگاوە. کاڵاکان دەتوانرێت لە ئێکسڵەوە هاوردە بکرێن و تاگیان بۆ چاپ بکرێت.' },
+          { title: 'قاصە', text: 'دینار و دۆلاری ناو قاصە و پارەی ناو بانک، کە لە هەموو فرۆشتن، خەرجی و پارەدانێکەوە هەژمار دەکرێت. جەردکردنی قاصە پیشان دەدات کە پارەکە لەگەڵ تۆمارەکان ڕێکە یان نا.' },
+          { title: 'ڕاپۆرتەکان', text: 'فرۆشتن، قازانج، گەڕاندنەوە، داشکاندن و پارەی وەرگیراو بۆ هەر ماوەیەک، و ئەوەی بە قەرز فرۆشراوە و هێشتا ماوە.' },
+          { title: 'چاککردنەوە و صیانە', text: 'ئەو مۆبایلانەی دراون بە فرۆشگای چاککردنەوە: هەر یەکێک لە کوێیە، لە کەیەوە، و پەیوەندی بە کێ بکرێت. ئەوەی ڕۆژی خۆی تێپەڕاندبێت وەک دواکەوتوو نیشان دەکرێت.' },
         ],
         phones: {
           title: 'لەسەر مۆبایل',
