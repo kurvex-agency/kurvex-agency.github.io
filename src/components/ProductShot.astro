@@ -1,0 +1,59 @@
+---
+// A product's real screens on its Work card: the desktop screenshot fills the frame like the drawn mocks,
+// with the phone version standing at the inline end and cut by the frame's lower edge.
+// On a narrow card the desktop shot is enlarged and cropped so its figures stay readable.
+import { Image } from 'astro:assets';
+import { shot, type Project } from '../data/projects';
+import type { Lang } from '../i18n/ui';
+
+interface Props { project: Project; lang: Lang }
+const { project, lang } = Astro.props;
+const media = project.media!;
+const alt = project.text[lang].alt ?? {};
+---
+
+<div class="ps-c">
+  <div class="ps">
+    <Image
+      class="desk"
+      src={shot(project.slug, lang, media.cover)}
+      alt={alt[media.cover] ?? project.text[lang].name}
+      widths={[640, 960, 1280, 1600, 2000, 2400]}
+      sizes="(max-width: 600px) 150vw, (max-width: 1360px) 92vw, 1240px"
+      quality={85}
+    />
+    <div class="phone">
+      <Image
+        src={shot(project.slug, lang, media.phone)}
+        alt={alt[media.phone] ?? ''}
+        widths={[300, 600, 900]}
+        sizes="(max-width: 600px) 31vw, (max-width: 1360px) 21vw, 280px"
+        quality={85}
+      />
+    </div>
+  </div>
+</div>
+
+<style>
+  .ps-c { container-type: inline-size; }
+  .ps { position: relative; overflow: hidden; }
+  .ps :global(.desk) { width: 100%; height: auto; }
+  .phone {
+    position: absolute;
+    inset-inline-end: 5cqw;
+    top: 20cqw;
+    width: 20cqw;
+    padding: 0.75cqw;
+    border-radius: 3.2cqw;
+    background: #0c1434;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 2cqw 5cqw -0.5cqw rgba(4, 7, 24, 0.7);
+  }
+  .phone :global(img) { width: 100%; height: auto; border-radius: 2.5cqw; }
+  @container (max-width: 560px) {
+    .ps { aspect-ratio: 4 / 3; }
+    .ps :global(.desk) { width: 160%; max-width: none; }
+    .phone { inset-inline-end: 6cqw; top: 11cqw; width: 31cqw; padding: 1.1cqw; border-radius: 5cqw; }
+    .phone :global(img) { border-radius: 3.9cqw; }
+  }
+</style>

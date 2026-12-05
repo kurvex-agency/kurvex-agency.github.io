@@ -1,14 +1,15 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 import MockErp from '../../../components/mocks/MockErp.astro';
 import MockShop from '../../../components/mocks/MockShop.astro';
 import MockApp from '../../../components/mocks/MockApp.astro';
-import { projects, type Project } from '../../../data/projects';
+import { projects, shot, type Project } from '../../../data/projects';
 import { techByTitle } from '../../../data/tech';
-import { href } from '../../../data/site';
-import { langs, t, type Lang } from '../../../i18n/ui';
+import { site, href, waLink } from '../../../data/site';
+import { langs, t, fmt, type Lang } from '../../../i18n/ui';
 
 export function getStaticPaths() {
   return langs.flatMap((lang) => projects.map((project) => ({ params: { lang, slug: project.slug }, props: { project } })));
@@ -20,7 +21,13 @@ const x = project.text[lang];
 const idx = projects.indexOf(project);
 const next = projects[(idx + 1) % projects.length];
 const mocks = { erp: MockErp, shop: MockShop, app: MockApp } as const;
-const Mock = mocks[project.mock];
+const Mock = project.mock ? mocks[project.mock] : null;
+const media = project.media;
+const img = (name: string) => shot(project.slug, lang, name);
+const alt = x.alt ?? {};
+const screens = media ? media.screens.map((name, i) => ({ name, caption: x.screens?.[i] })) : [];
+if (screens.some((s) => !s.caption)) throw new Error(`${lang}/${project.slug}: every screenshot in media.screens needs a caption`);
+const demo = project.product ? waLink(site.whatsapp, fmt(d.work.demoText, { name: x.name })) : null;
 ---
 
 <Base lang={lang} route={`work/${project.slug}/`} title={x.name} description={x.summary} page="project">
@@ -29,12 +36,33 @@ const Mock = mocks[project.mock];
       <div><dt>{d.work.kind}</dt><dd>{x.kind}</dd></div>
       <div><dt>{d.work.year}</dt><dd class="num">{project.year}</dd></div>
       <div><dt>{d.work.built}</dt><dd>{project.tech.join(', ')}</dd></div>
-      <div><dt>&nbsp;</dt><dd><span class="tag">{d.work.showcase}</span></dd></div>
+      <div><dt>&nbsp;</dt><dd><span class:list={['tag', { own: project.product }]}>{project.product ? d.work.product : d.work.showcase}</span></dd></div>
     </dl>
+    {demo && (
+      <p class="demo" data-fade style="--d:750ms">
+        <a class="btn btn-primary" href={demo} target="_blank" rel="noopener" data-magnetic>{d.work.demo}</a>
+        <span class="dim small">{d.work.demoNote}</span>
+      </p>
+    )}
   </PageHero>
 
   <section class="shot wrap" data-fade style="--d:800ms">
-    <div class="frame" data-parallax="0.05"><div class="shot-in"><Mock /></div></div>
+    <div class="frame" data-parallax="0.05">
+      {media ? (
+        <Image
+          class="cover"
+          src={img(media.cover)}
+          alt={alt[media.cover] ?? x.name}
+          widths={[640, 960, 1280, 1600, 2000, 2400]}
+          sizes="(max-width: 1360px) 92vw, 1240px"
+          loading="eager"
+          fetchpriority="high"
+          quality={85}
+        />
+      ) : (
+        <div class="shot-in">{Mock && <Mock />}</div>
+      )}
+    </div>
   </section>
 
   <section class="body section-tight">
@@ -49,6 +77,60 @@ const Mock = mocks[project.mock];
       </div>
     </div>
   </section>
+
+  {media && (
+    <section class="screens section-tight line-top">
+      <div class="wrap">
+        <h2 class="t-2 screens-h">{d.work.screens}</h2>
+        <ul class="grid">
+          {screens.map(({ name, caption }) => (
+            <li>
+              <figure>
+                <div class="frame">
+                  <Image
+                    src={img(name)}
+                    alt={`${x.name}: ${caption!.title}`}
+                    widths={[640, 960, 1280, 1600]}
+                    sizes="(max-width: 899px) 92vw, (max-width: 1360px) 46vw, 620px"
+                    quality={85}
+                  />
+                </div>
+                <figcaption>
+                  <span class="cap-t">{caption!.title}</span>
+                  <span class="cap-x">{caption!.text}</span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+
+        {x.phones && (
+          <figure class="phones">
+            <div class="frame">
+              <div class="stage">
+                {media.phones.map((name) => (
+                  <div class="device">
+                    <Image src={img(name)} alt={alt[name] ?? x.phones!.title} widths={[300, 600, 900]} sizes="(max-width: 699px) 64vw, 290px" quality={85} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <figcaption>
+              <span class="cap-t">{x.phones.title}</span>
+              <span class="cap-x">{x.phones.text}</span>
+            </figcaption>
+          </figure>
+        )}
+
+        {demo && (
+          <p class="demo demo-end">
+            <a class="btn btn-primary" href={demo} target="_blank" rel="noopener" data-magnetic>{d.work.demo}</a>
+            <span class="dim small">{d.work.demoNote}</span>
+          </p>
+        )}
+      </div>
+    </section>
+  )}
 
   <section class="built section-tight line-top">
     <div class="wrap cols">
@@ -82,12 +164,46 @@ const Mock = mocks[project.mock];
   dt { font-size: 13px; color: var(--fg-3); margin-bottom: 4px; }
   dd { margin: 0; color: var(--fg-2); }
   .tag { font-size: 12px; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 10px; }
+  .tag.own { color: var(--fg-2); border-color: rgba(63, 211, 234, 0.45); }
+  .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
   .shot { padding-bottom: clamp(40px, 6vw, 88px); }
+  .shot :global(.cover) { width: 100%; height: auto; }
   .cols { display: grid; gap: 40px; align-items: start; }
   .col { display: grid; gap: 20px; }
   .points li { position: relative; padding: 13px 0 13px 24px; border-top: 1px solid var(--line); color: var(--fg-2); }
   html[dir='rtl'] .points li { padding: 13px 24px 13px 0; }
   .points li::before { content: ''; position: absolute; inset-inline-start: 0; top: 1.35em; width: 7px; height: 7px; border-radius: 50%; background: var(--grad); }
+
+  .screens-h { margin-bottom: clamp(32px, 5vw, 64px); }
+  .grid { display: grid; gap: 48px; }
+  figure { margin: 0; }
+  figure :global(img) { width: 100%; height: auto; }
+  figcaption { display: grid; gap: 6px; margin-top: 18px; max-width: 36em; }
+  .cap-t { font: 600 var(--t-3) / 1.2 var(--display); letter-spacing: -0.02em; }
+  html[dir='rtl'] .cap-t { letter-spacing: 0; line-height: 1.5; }
+  .cap-x { color: var(--fg-2); }
+  .phones { margin-top: clamp(56px, 7vw, 104px); }
+  .stage {
+    display: flex;
+    justify-content: center;
+    gap: clamp(14px, 3vw, 48px);
+    padding: clamp(24px, 5vw, 72px) clamp(16px, 4vw, 64px);
+    background:
+      radial-gradient(60% 70% at 20% 10%, rgba(63, 211, 234, 0.14), transparent 70%),
+      radial-gradient(60% 70% at 85% 95%, rgba(143, 73, 216, 0.18), transparent 70%),
+      linear-gradient(160deg, #0b1130, #050920);
+  }
+  .device {
+    flex: 0 1 290px;
+    padding: clamp(5px, 0.7vw, 9px);
+    border-radius: clamp(22px, 3vw, 38px);
+    background: #0c1434;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.6);
+  }
+  .device :global(img) { border-radius: clamp(17px, 2.4vw, 30px); }
+  .demo-end { margin-top: clamp(48px, 6vw, 80px); }
+
   .tech { display: flex; flex-wrap: wrap; gap: 10px; }
   .tech li { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 15px; }
   .tech svg { width: 18px; height: 18px; fill: var(--fg); }
@@ -97,6 +213,18 @@ const Mock = mocks[project.mock];
   .next-name { transition: transform 0.6s var(--ease); display: inline-block; }
   .next:hover .next-name { transform: translateX(12px); }
   html[dir='rtl'] .next:hover .next-name { transform: translateX(-12px); }
+  @media (max-width: 699px) {
+    /* Three phones side by side would be too small to read: swipe through them instead. */
+    .stage { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 4vw, 64px); scrollbar-width: none; }
+    .stage::-webkit-scrollbar { display: none; }
+    .device { flex: 0 0 64%; scroll-snap-align: start; }
+  }
+  @media (max-width: 480px) {
+    .demo .btn { width: 100%; }
+  }
   @media (min-width: 640px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; } }
+  @media (min-width: 900px) {
+    .cols { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px 40px; }
+  }
 </style>

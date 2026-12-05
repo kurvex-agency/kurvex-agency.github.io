@@ -17,6 +17,9 @@ import {
   siFigma,
   siTailwindcss,
   siGithub,
+  siBun,
+  siDrizzle,
+  siDart,
 } from 'simple-icons';
 
 // Brand marks from simple-icons, drawn once at build time. Order is the order in the marquee.
@@ -41,4 +44,8 @@ export const tech = [
   siGithub,
 ].map((i) => ({ title: i.title, path: i.path }));
 
-export const techByTitle = (title: string) => tech.find((t) => t.title.toLowerCase() === title.toLowerCase());
+// Marks that appear on project pages but not in the marquee.
+const more = [siBun, siDrizzle, siDart].map((i) => ({ title: i.title, path: i.path }));
+
+export const techByTitle = (title: string) =>
+  [...tech, ...more].find((t) => t.title.toLowerCase() === title.toLowerCase());
