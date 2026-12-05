@@ -1,0 +1,21 @@
+---
+// A heading whose words rise one by one once the page is ready (CSS-driven, see global.css).
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  class?: string;
+  /** Extra delay before the first word, in ms. */
+  delay?: number;
+  id?: string;
+}
+const { text, as: Tag = 'h2', class: cls = '', delay = 0, id } = Astro.props;
+const words = text.split(' ');
+---
+
+<Tag class:list={['split', cls]} id={id} style={delay ? `--d:${delay}ms` : undefined}>
+  {words.map((w, i) => (
+    <>
+      <span class="w"><span class="wi" style={`--i:${i}`}>{w}</span></span>{' '}
+    </>
+  ))}
+</Tag>

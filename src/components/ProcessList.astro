@@ -1,0 +1,45 @@
+---
+// Vertical version of the process, used on the About page. A gradient line fills as you scroll.
+import { t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="plist section line-top">
+  <div class="wrap in">
+    <div class="side">
+      <h2 class="t-2">{d.process.heading}</h2>
+      <p class="lead">{d.process.intro}</p>
+    </div>
+    <ol class="tl" data-vline>
+      <span class="fill" data-vline-bar aria-hidden="true"></span>
+      {d.process.steps.map((s) => (
+        <li>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="when">{s.when}</span>
+          <h3 class="t-3">{s.name}</h3>
+          <p>{s.text}</p>
+          <p class="get"><span>{d.process.get}</span>{s.get}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .in { display: grid; gap: 48px; align-items: start; }
+  .side { display: grid; gap: 20px; position: sticky; top: calc(var(--nav-h) + 32px); }
+  .tl { position: relative; padding-inline-start: 40px; display: grid; gap: 40px; }
+  .tl::before { content: ''; position: absolute; inset-inline-start: 7px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+  .fill { position: absolute; inset-inline-start: 7px; top: 8px; width: 1px; height: 0; background: var(--grad); }
+  li { position: relative; display: grid; gap: 10px; }
+  .dot { position: absolute; inset-inline-start: -40px; top: 6px; width: 15px; height: 15px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line-2); }
+  .when { color: var(--fg-3); font-size: 14px; }
+  li p { color: var(--fg-2); max-width: 32em; }
+  .get { display: grid; gap: 2px; }
+  .get span { font-size: 13px; color: var(--fg-3); }
+  @media (min-width: 900px) {
+    .in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; }
+  }
+</style>

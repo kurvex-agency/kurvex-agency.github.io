@@ -1,0 +1,93 @@
+---
+// Sample ERP sales screen, drawn in HTML. Sample data for a fictional distributor.
+import Mark from '../Mark.astro';
+const days = [58, 44, 66, 51, 73, 60, 39, 55, 70, 64, 48, 76, 57, 84];
+const nav = ['Dashboard', 'Sales', 'Inventory', 'Purchasing', 'Accounting', 'HR & payroll', 'Reports'];
+const invoices = [
+  { no: 'INV-1184', customer: 'Zagros Pharmacy', items: 12, total: '1,240,000', status: 'Paid' },
+  { no: 'INV-1183', customer: 'Shara Market', items: 31, total: '2,980,000', status: 'Partial' },
+  { no: 'INV-1182', customer: 'Nali Café', items: 9, total: '388,000', status: 'Unpaid' },
+  { no: 'INV-1181', customer: 'Rand Clinic', items: 4, total: '615,000', status: 'Paid' },
+  { no: 'INV-1180', customer: 'Bakhtiyari Supermarket', items: 46, total: '4,120,000', status: 'Paid' },
+];
+---
+
+<div class="win" dir="ltr" role="img" aria-label="Sales screen of Kurvex ERP: today's sales, unpaid balance, low stock, a fourteen-day chart and recent invoices">
+  <div class="bar"><span>Kurvex ERP: Sales</span><span class="right"><span class="branch">Sulaymaniyah branch</span><span class="lang"><span lang="ckb" dir="rtl">کوردی</span><span lang="ar" dir="rtl">عربي</span><span class="on">EN</span></span></span></div>
+  <div class="app" aria-hidden="true">
+    <aside class="side">
+      <div class="brand"><Mark size={18} /><span>Kurvex ERP</span></div>
+      <ul>{nav.map((n, i) => <li class:list={{ on: i === 1 }}>{n}</li>)}</ul>
+    </aside>
+    <div class="main">
+      <div class="bar"><span class="h">Sales</span><span class="search">Search invoices or customers</span><span class="new">New invoice</span></div>
+      <div class="kpis">
+        <div><small>Sales today, IQD</small><b>4,860,000</b><em>+12% on last week</em></div>
+        <div><small>Invoices today</small><b>38</b><em>6 still unpaid</em></div>
+        <div><small>Unpaid, IQD</small><b>2,150,000</b><em>oldest is 9 days</em></div>
+        <div><small>Low stock</small><b>7 items</b><em>2 out of stock</em></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span>Sales, last 14 days</span><span>IQD, after returns</span></div>
+        <div class="bars">{days.map((h, i) => <i style={`height:${h}%`} class:list={{ now: i === days.length - 1 }}></i>)}</div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span>Recent invoices</span><span>View all</span></div>
+        <table>
+          <thead><tr><th class="s">Invoice</th><th>Customer</th><th class="num s">Items</th><th class="num">Total, IQD</th><th>Status</th></tr></thead>
+          <tbody>
+            {invoices.map((r) => (
+              <tr><td class="s">{r.no}</td><td>{r.customer}</td><td class="num s">{r.items}</td><td class="num">{r.total}</td><td><span class={`st ${r.status.toLowerCase()}`}>{r.status}</span></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .win { container: win / inline-size; background: #fff; color: #0b1230; font: 12px/1.35 'Manrope Variable', system-ui, sans-serif; text-align: left; }
+  .bar { height: 34px; background: #e6eaf2; color: #4a5273; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; font-size: 11px; white-space: nowrap; }
+  .right { display: flex; align-items: center; gap: 16px; }
+  .lang { display: flex; gap: 10px; color: #8a93b5; }
+  .lang .on { color: #0b1230; font-weight: 600; }
+  .app { display: grid; grid-template-columns: 136px minmax(0, 1fr); }
+  .side { background: #0c1434; color: #c9d0e6; padding: 14px 0 12px; }
+  .brand { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; padding: 0 14px 14px; }
+  .side li { padding: 7px 14px; }
+  .side li.on { background: rgba(63, 211, 234, 0.12); color: #fff; box-shadow: inset 3px 0 0 #3fd3ea; }
+  .main { padding: 14px; background: #f3f5f9; display: grid; gap: 10px; align-content: start; }
+  .bar { display: flex; align-items: center; gap: 10px; }
+  .h { font: 700 16px/1 'Syne Variable', system-ui, sans-serif; margin-right: 6px; }
+  .search { flex: 1; background: #fff; border: 1px solid #d9deea; border-radius: 6px; padding: 6px 9px; color: #8a93b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .new { background: #0b1230; color: #fff; padding: 7px 10px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .kpis div { background: #fff; border: 1px solid #e3e7f0; border-radius: 8px; padding: 10px; display: grid; gap: 2px; align-content: start; }
+  .kpis small { font-size: 11px; color: #4a5273; white-space: nowrap; }
+  .kpis b { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kpis em { font-style: normal; font-size: 11px; color: #0b7f97; }
+  .panel { background: #fff; border: 1px solid #e3e7f0; border-radius: 8px; padding: 10px 12px; }
+  .ph { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: #4a5273; margin-bottom: 8px; }
+  .ph span:first-child { font-weight: 600; color: #0b1230; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 64px; border-bottom: 1px solid #e3e7f0; }
+  .bars i { flex: 1; background: #cfd6e6; border-radius: 2px 2px 0 0; }
+  .bars i.now { background: linear-gradient(180deg, #3fd3ea, #4f8de8); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; color: #4a5273; font-size: 11px; padding: 2px 0 5px; border-bottom: 1px solid #e3e7f0; white-space: nowrap; }
+  td { padding: 6px 0; border-top: 1px solid #eef1f6; white-space: nowrap; }
+  th + th, td + td { padding-left: 10px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .st { font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+  .paid { background: #e3f6ea; color: #136b36; }
+  .partial { background: #fff3dc; color: #7a5200; }
+  .unpaid { background: #fde8e8; color: #9b1c1c; }
+  @container win (max-width: 580px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .branch { display: none; }
+  }
+  @container win (max-width: 460px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .side, .s { display: none; }
+  }
+</style>

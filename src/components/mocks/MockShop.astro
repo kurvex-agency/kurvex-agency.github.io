@@ -1,0 +1,68 @@
+---
+// Sample storefront for a home-goods shop. Sample products and prices.
+const products = [
+  { name: 'Stoneware vase', price: '35,000' },
+  { name: 'Linen cushion', price: '22,000' },
+  { name: 'Oak side table', price: '185,000' },
+  { name: 'Brass table lamp', price: '95,000' },
+  { name: 'Wool rug 160×230', price: '240,000' },
+  { name: 'Glass carafe set', price: '18,000' },
+];
+---
+
+<div class="win" dir="ltr" role="img" aria-label="Storefront of Kurvex Commerce: a home-goods shop with a product grid, prices in IQD and cash on delivery, FIB and ZainCash at checkout">
+  <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">nawa home</span><span class="lang"><span lang="ckb" dir="rtl">کوردی</span><span lang="ar" dir="rtl">عربي</span><span class="on">EN</span></span></div>
+  <div class="page" aria-hidden="true">
+    <div class="top"><b class="logo">NAWA</b><span class="nav"><span>Living</span><span>Kitchen</span><span>Lighting</span><span>Sale</span></span><span class="cart">Cart <b>2</b></span></div>
+    <div class="hero"><div><small>Autumn collection</small><b>Warm rooms, honest prices.</b><span class="cta">Shop the collection</span></div><div class="swatch"></div></div>
+    <ul class="grid">
+      {products.map((p, i) => (
+        <li><div class={`img i${i}`}></div><span class="name">{p.name}</span><span class="price">{p.price} <small>IQD</small></span></li>
+      ))}
+    </ul>
+    <div class="pay"><span>Cash on delivery</span><span>FIB</span><span>ZainCash</span><span>Free delivery in Sulaymaniyah</span></div>
+  </div>
+</div>
+
+<style>
+  .win { container: shop / inline-size; background: #faf8f4; color: #1d1a16; font: 12px/1.35 'Manrope Variable', system-ui, sans-serif; text-align: left; }
+  .bar { height: 34px; background: #ebe7df; display: flex; align-items: center; gap: 14px; padding: 0 14px; font-size: 11px; color: #6b655b; }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: #cfc8bb; }
+  .url { flex: 1; background: #fff; border-radius: 6px; padding: 5px 10px; }
+  .lang { display: flex; gap: 10px; }
+  .lang .on { color: #1d1a16; font-weight: 600; }
+  .page { padding: 14px 16px 16px; display: grid; gap: 14px; }
+  .top { display: flex; align-items: center; gap: 18px; }
+  .logo { font: 800 15px/1 'Syne Variable', system-ui, sans-serif; letter-spacing: 0.14em; }
+  .nav { display: flex; gap: 14px; color: #6b655b; flex: 1; }
+  .cart { color: #1d1a16; }
+  .cart b { background: #1d1a16; color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 10px; margin-left: 2px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 14px; align-items: center; background: #efe9dd; border-radius: 10px; padding: 16px 18px; }
+  .hero small { display: block; color: #6b655b; font-size: 11px; margin-bottom: 4px; }
+  .hero b { display: block; font: 700 17px/1.15 'Syne Variable', system-ui, sans-serif; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .cta { display: inline-block; background: #1d1a16; color: #fff; padding: 6px 10px; border-radius: 999px; font-weight: 600; font-size: 11px; }
+  .swatch { height: 72px; border-radius: 8px; background: linear-gradient(135deg, #c9a27a, #8d6a4b); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .grid li { display: grid; gap: 4px; }
+  .img { aspect-ratio: 1; border-radius: 8px; background: #e7e1d6; }
+  .i0 { background: linear-gradient(160deg, #d9d2c5, #b9ad99); }
+  .i1 { background: linear-gradient(160deg, #e3dccf, #cdbfa8); }
+  .i2 { background: linear-gradient(160deg, #c9b59a, #9c8564); }
+  .i3 { background: linear-gradient(160deg, #e5d3a8, #c0a56a); }
+  .i4 { background: linear-gradient(160deg, #cfc2b0, #a99a84); }
+  .i5 { background: linear-gradient(160deg, #e7e2d8, #c7c0b3); }
+  .name { font-weight: 600; margin-top: 4px; }
+  .price { color: #6b655b; font-variant-numeric: tabular-nums; }
+  .price small { font-size: 10px; }
+  .pay { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px; color: #6b655b; }
+  .pay span { border: 1px solid #ddd6c9; border-radius: 999px; padding: 3px 8px; }
+  @container shop (max-width: 520px) {
+    .nav { display: none; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid li:nth-child(n + 5) { display: none; }
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .swatch { display: none; }
+    .url { display: none; }
+  }
+</style>

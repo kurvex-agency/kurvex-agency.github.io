@@ -1,0 +1,130 @@
+---
+import Mark from './Mark.astro';
+import { site, href } from '../data/site';
+import { langs, langMeta, t, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; route: string }
+const { lang, route } = Astro.props;
+const d = t(lang);
+const items = [
+  { label: d.nav.home, path: '' },
+  { label: d.nav.services, path: 'services/' },
+  { label: d.nav.work, path: 'work/' },
+  { label: d.nav.about, path: 'about/' },
+  { label: d.nav.contact, path: 'contact/' },
+];
+const active = (path: string) => (path === '' ? route === '' : route.startsWith(path));
+---
+
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="brand" href={href(lang)} aria-label="Kurvex">
+      <Mark size={36} />
+      <span>Kurvex</span>
+    </a>
+
+    <nav class="links" aria-label={d.nav.menu}>
+      {items.map((i) => <a href={href(lang, i.path)} aria-current={active(i.path) ? 'page' : undefined}>{i.label}</a>)}
+    </nav>
+
+    <div class="tools">
+      <div class="langs" aria-label={d.nav.language}>
+        {langs.map((l) => (
+          <a href={href(l, route)} lang={langMeta[l].code} hreflang={langMeta[l].code} aria-current={l === lang ? 'true' : undefined} data-lang={l} title={langMeta[l].label}>
+            {langMeta[l].short}
+          </a>
+        ))}
+      </div>
+      <a class="btn btn-primary btn-sm cta" href={href(lang, 'contact/')} data-magnetic>{d.nav.cta}</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <span></span><span></span>
+        <span class="sr">{d.nav.menu}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="menu" id="menu" data-menu>
+    <div class="wrap menu-in">
+      <nav class="menu-links" aria-label={d.nav.menu}>
+        {items.map((i, n) => (
+          <a href={href(lang, i.path)} style={`--i:${n}`} aria-current={active(i.path) ? 'page' : undefined}>{i.label}</a>
+        ))}
+      </nav>
+      <div class="menu-foot">
+        <div class="langs big">
+          {langs.map((l) => (
+            <a href={href(l, route)} lang={langMeta[l].code} aria-current={l === lang ? 'true' : undefined} data-lang={l}>{langMeta[l].label}</a>
+          ))}
+        </div>
+        <div class="menu-phones">
+          {site.phones.map((p) => <a href={`tel:${p.e164}`} class="num">{p.display}</a>)}
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 100;
+    transition: transform 0.6s var(--ease), background 0.4s, border-color 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  .nav.is-scrolled { background: rgba(4, 7, 24, 0.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--line); }
+  .nav.is-hidden { transform: translateY(-100%); }
+  .nav-in { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--nav-h); }
+  .brand { display: flex; align-items: center; gap: 12px; font: 800 18px/1 var(--brand); letter-spacing: 0.08em; text-transform: uppercase; }
+  .links { display: flex; gap: 34px; }
+  .links a { font-size: 15px; font-weight: 500; color: var(--fg-2); transition: color 0.3s; }
+  .links a:hover, .links a[aria-current='page'] { color: var(--fg); }
+  .tools { display: flex; align-items: center; gap: 22px; }
+  .langs { display: flex; gap: 4px; }
+  .langs a { font: 600 13px/1 var(--text); letter-spacing: 0.04em; color: var(--fg-3); padding: 8px 8px; border-radius: 999px; transition: color 0.3s, background 0.3s; }
+  .langs a:hover { color: var(--fg); }
+  .langs a[aria-current='true'] { color: var(--fg); background: rgba(255, 255, 255, 0.08); }
+  .burger { display: none; position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); }
+  .burger span:not(.sr) { position: absolute; left: 13px; width: 18px; height: 1.5px; background: var(--fg); transition: transform 0.45s var(--ease), top 0.45s var(--ease); }
+  .burger span:nth-child(1) { top: 18px; }
+  .burger span:nth-child(2) { top: 25px; }
+  .burger[aria-expanded='true'] span:nth-child(1) { top: 21.5px; transform: rotate(45deg); }
+  .burger[aria-expanded='true'] span:nth-child(2) { top: 21.5px; transform: rotate(-45deg); }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(70% 45% at 85% 0%, rgba(79, 141, 232, 0.12), transparent 70%), #040718;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.7s var(--ease-io);
+    overflow: auto;
+  }
+  .nav.is-open .menu { clip-path: inset(0 0 0 0); }
+  .menu-in { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding-top: calc(var(--nav-h) + 24px); padding-bottom: 32px; gap: 40px; }
+  .menu-links { display: grid; gap: 6px; }
+  .menu-links a {
+    font: 700 clamp(38px, 9vw, 72px)/1.05 var(--display);
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+    transition-delay: 0s;
+  }
+  html[dir='rtl'] .menu-links a { letter-spacing: 0; line-height: 1.35; }
+  .menu-links a[aria-current='page'] { color: var(--fg-3); }
+  .nav.is-open .menu-links a { opacity: 1; transform: none; transition-delay: calc(0.25s + var(--i) * 0.06s); }
+  .menu-foot { display: grid; gap: 24px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .langs.big { gap: 8px; }
+  .langs.big a { font-size: 16px; letter-spacing: 0; padding: 10px 14px; }
+  .menu-phones { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  .menu-phones a { font: 600 18px/1 var(--display); color: var(--fg-2); }
+
+  @media (max-width: 1080px) {
+    .links, .tools .langs, .tools .cta { display: none; }
+    .burger { display: block; }
+    .nav-in { height: 72px; }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/syne/wght.css';
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource-variable/noto-kufi-arabic/wght.css';
+import '@fontsource-variable/vazirmatn/wght.css';
+import '../styles/global.css';
+import instrumentUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import syneUrl from '@fontsource-variable/syne/files/syne-latin-wght-normal.woff2?url';
+import manropeUrl from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import kufiUrl from '@fontsource-variable/noto-kufi-arabic/files/noto-kufi-arabic-arabic-wght-normal.woff2?url';
+import vazirUrl from '@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
+import { site, home, href } from '../data/site';
+import { langs, langMeta, t, type Lang } from '../i18n/ui';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Preloader from '../components/Preloader.astro';
+
+interface Props {
+  lang: Lang;
+  /** Path inside the language, e.g. '' or 'about/' or 'work/kurvex-erp/'. */
+  route?: string;
+  title: string;
+  description: string;
+  page?: string;
+}
+const { lang, route = '', title, description, page = '' } = Astro.props;
+const d = t(lang);
+const meta = langMeta[lang];
+const fullTitle = route === '' ? title : `${title} | Kurvex`;
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const canonical = abs(href(lang, route));
+const ogImage = abs(`${home}og.jpg`);
+const fonts = meta.dir === 'rtl' ? [kufiUrl, vazirUrl] : [instrumentUrl, manropeUrl, syneUrl];
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.legalName,
+  alternateName: site.name,
+  description,
+  url: canonical,
+  telephone: site.phones.map((p) => p.e164),
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.region, addressCountry: site.countryCode },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  sameAs: site.social.map((s) => s.url),
+};
+---
+
+<!doctype html>
+<html lang={meta.code} dir={meta.dir} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#040718" />
+    <link rel="canonical" href={canonical} />
+    {langs.map((l) => <link rel="alternate" hreflang={langMeta[l].code} href={abs(href(l, route))} />)}
+    <link rel="alternate" hreflang="x-default" href={abs(href('en', route))} />
+    <link rel="icon" href={`${home}favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${home}apple-touch-icon.png`} />
+    {fonts.map((u) => <link rel="preload" as="font" type="font/woff2" href={u} crossorigin />)}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.legalName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={meta.code} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+    <ClientRouter />
+    <script type="application/ld+json" set:html={JSON.stringify(business)} />
+  </head>
+  <body data-page={page} data-lang={lang}>
+    <a class="skip" href="#main">{d.nav.skip}</a>
+    <Preloader />
+    <Nav lang={lang} route={route} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} route={route} />
+    <div class="grain" aria-hidden="true"></div>
+    <script src="../scripts/app.ts"></script>
+  </body>
+</html>

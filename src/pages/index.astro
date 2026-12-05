@@ -1,0 +1,28 @@
+---
+// Root: English is the default. Visitors switch language with the EN / KU / AR links on every page.
+import { home } from '../data/site';
+const target = `${home}en/`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kurvex</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <script is:inline define:vars={{ target }}>
+      location.replace(target);
+    </script>
+    <style>
+      html { background: #040718; color: #f3f5ff; font: 16px/1.5 system-ui, sans-serif; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+      a { color: #3fd3ea; margin: 0 10px; }
+    </style>
+  </head>
+  <body>
+    <p><a href={target}>English</a><a href={`${home}ku/`} lang="ckb">کوردی</a><a href={`${home}ar/`} lang="ar">العربية</a></p>
+  </body>
+</html>

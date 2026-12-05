@@ -1,0 +1,66 @@
+---
+import { site } from '../data/site';
+import { fmt, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const f = t(lang).contact.form;
+const briefTo = site.phones.find((p) => p.e164.slice(1) === site.whatsapp) ?? site.phones[0];
+const tpl = JSON.stringify({ greeting: f.greeting, iam: f.iam, from: f.from, interested: f.interested });
+---
+
+<form class="brief" data-brief data-wa={site.whatsapp} data-tpl={tpl}>
+  <div class="field">
+    <input id="f-name" name="name" type="text" required placeholder=" " autocomplete="name" />
+    <label for="f-name">{f.name}</label>
+  </div>
+  <div class="field">
+    <input id="f-business" name="business" type="text" placeholder=" " autocomplete="organization" />
+    <label for="f-business">{f.business}</label>
+  </div>
+  <fieldset>
+    <legend>{f.need}</legend>
+    <div class="chips">
+      {f.needs.map((n, i) => (
+        <label class="chip">
+          <input type="checkbox" name="need" value={n} id={`f-need-${i}`} />
+          <span>{n}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="field">
+    <textarea id="f-message" name="message" rows="4" placeholder=" "></textarea>
+    <label for="f-message">{f.message}</label>
+  </div>
+  <button class="btn btn-primary" type="submit" data-magnetic>{f.send}</button>
+  <p class="note">{fmt(f.note, { phone: briefTo.display })}</p>
+</form>
+
+<style>
+  .brief { display: grid; gap: 18px; }
+  .field { position: relative; }
+  input[type='text'], textarea {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    color: var(--fg);
+    font: 16px/1.4 var(--text);
+    padding: 26px 18px 10px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  textarea { resize: vertical; min-height: 132px; }
+  input:focus, textarea:focus { outline: none; border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.05); }
+  label { position: absolute; inset-inline-start: 18px; top: 19px; font-size: 16px; color: var(--fg-3); pointer-events: none; transition: top 0.3s var(--ease), font-size 0.3s var(--ease), color 0.3s; }
+  input:focus + label, input:not(:placeholder-shown) + label, textarea:focus + label, textarea:not(:placeholder-shown) + label { top: 9px; font-size: 12px; color: var(--fg-2); }
+  fieldset { border: 0; margin: 0; padding: 4px 0; }
+  legend { padding: 0; margin-bottom: 12px; font-size: 14px; color: var(--fg-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .chip span { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 15px; transition: background 0.3s, color 0.3s, border-color 0.3s; }
+  .chip input:checked + span { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .chip input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  button { justify-self: start; margin-top: 8px; }
+  .note { font-size: 14px; color: var(--fg-3); max-width: 36em; }
+</style>

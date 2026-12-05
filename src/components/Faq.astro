@@ -1,0 +1,44 @@
+---
+import { t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="faq section line-top">
+  <div class="wrap in">
+    <h2 class="t-2">{d.services.faqHeading}</h2>
+    <ul class="qs">
+      {d.services.faq.map((f, i) => (
+        <li class="q">
+          <button type="button" class="q-btn" aria-expanded="false" aria-controls={`faq-${i}`} data-acc>
+            <span class="qt">{f.q}</span>
+            <span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="a" id={`faq-${i}`}>
+            <div class="a-in"><p>{f.a}</p></div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .in { display: grid; gap: 40px; align-items: start; }
+  .qs { border-top: 1px solid var(--line); }
+  .q { border-bottom: 1px solid var(--line); }
+  .q-btn { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; padding: 24px 0; text-align: start; }
+  .qt { font: 600 clamp(18px, 1.6vw, 22px)/1.3 var(--text); }
+  .plus { position: relative; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-2); transition: transform 0.5s var(--ease), background 0.3s; }
+  .plus::before, .plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: var(--fg); transform: translate(-50%, -50%); }
+  .plus::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform 0.4s var(--ease); }
+  .q.is-open .plus { transform: rotate(45deg); background: rgba(255, 255, 255, 0.06); }
+  .a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s var(--ease); }
+  .q.is-open .a { grid-template-rows: 1fr; }
+  .a-in { overflow: hidden; }
+  .a p { color: var(--fg-2); max-width: 40em; padding-bottom: 26px; }
+  @media (min-width: 900px) {
+    .in { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; }
+  }
+</style>

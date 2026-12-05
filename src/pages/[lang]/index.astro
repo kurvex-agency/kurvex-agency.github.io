@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/home/Hero.astro';
+import TechMarquee from '../../components/home/TechMarquee.astro';
+import Statement from '../../components/home/Statement.astro';
+import ServicesIndex from '../../components/home/ServicesIndex.astro';
+import WorkGallery from '../../components/home/WorkGallery.astro';
+import ProcessScroll from '../../components/home/ProcessScroll.astro';
+import Values from '../../components/home/Values.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { langPaths, t, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+const lang = Astro.params.lang as Lang;
+const d = t(lang);
+---
+
+<Base lang={lang} route="" title={d.meta.home.title} description={d.meta.home.description} page="home">
+  <Hero lang={lang} />
+  <TechMarquee lang={lang} />
+  <Statement lang={lang} />
+  <ServicesIndex lang={lang} />
+  <WorkGallery lang={lang} />
+  <ProcessScroll lang={lang} />
+  <Values lang={lang} />
+  <CtaBand lang={lang} />
+</Base>

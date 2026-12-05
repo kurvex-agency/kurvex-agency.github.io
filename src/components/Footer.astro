@@ -1,0 +1,93 @@
+---
+import Mark from './Mark.astro';
+import { site, href } from '../data/site';
+import { langs, langMeta, t, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang; route: string }
+const { lang, route } = Astro.props;
+const d = t(lang);
+const year = new Date().getFullYear();
+const items = [
+  { label: d.nav.home, path: '' },
+  { label: d.nav.services, path: 'services/' },
+  { label: d.nav.work, path: 'work/' },
+  { label: d.nav.about, path: 'about/' },
+  { label: d.nav.contact, path: 'contact/' },
+];
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <Mark size={48} />
+        <p class="lead">{d.footer.tagline}</p>
+      </div>
+      <div class="cols">
+        <div>
+          <h4>{d.footer.pages}</h4>
+          <ul>{items.map((i) => <li><a href={href(lang, i.path)}>{i.label}</a></li>)}</ul>
+        </div>
+        <div>
+          <h4>{d.footer.contact}</h4>
+          <ul>
+            {site.phones.map((p) => <li><a href={`tel:${p.e164}`} class="num">{p.display}</a></li>)}
+            <li>{d.contact.locationValue}</li>
+          </ul>
+        </div>
+        <div>
+          <h4>{d.footer.follow}</h4>
+          <ul>{site.social.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.name}</a></li>)}</ul>
+          <h4 class="gap">{d.footer.language}</h4>
+          <ul>
+            {langs.map((l) => (
+              <li><a href={href(l, route)} lang={langMeta[l].code} aria-current={l === lang ? 'true' : undefined} data-lang={l}>{langMeta[l].label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 1000 150" data-parallax="0.12">
+        <defs>
+          <linearGradient id="footer-mark-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.14" />
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <text x="500" y="140" text-anchor="middle" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#footer-mark-grad)" stroke="rgba(255,255,255,0.16)" stroke-width="1">KURVEX</text>
+      </svg>
+    </div>
+
+    <div class="legal">
+      <span>© <span class="num">{year}</span> {site.legalName}. {d.footer.rights}</span>
+      <a href="#top" data-top class="link">{d.footer.top}</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { position: relative; border-top: 1px solid var(--line); padding-top: clamp(56px, 7vw, 104px); overflow: hidden; }
+  .top { display: grid; gap: 48px; }
+  .brand { display: grid; gap: 24px; align-content: start; }
+  .brand .lead { font-size: 17px; max-width: 24em; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  h4 { font: 600 14px/1 var(--text); letter-spacing: 0; color: var(--fg-3); margin-bottom: 18px; }
+  h4.gap { margin-top: 28px; }
+  ul { display: grid; gap: 10px; }
+  li, li a { font-size: 15px; color: var(--fg-2); transition: color 0.3s; }
+  li a:hover, li a[aria-current='true'] { color: var(--fg); }
+  /* The wordmark is SVG text stretched to the exact column width, so it fills the row on every screen without clipping. */
+  .mark { margin-top: clamp(48px, 7vw, 112px); direction: ltr; line-height: 0; transform: translateY(12%); }
+  .mark svg { display: block; width: 100%; height: auto; overflow: visible; will-change: transform; }
+  .mark text { font: 800 190px/1 'Syne Variable', system-ui, sans-serif; letter-spacing: -0.02em; }
+  .legal { position: relative; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0 28px; border-top: 1px solid var(--line); font-size: 14px; color: var(--fg-3); }
+  @media (min-width: 900px) {
+    .top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; }
+  }
+  @media (max-width: 640px) {
+    .cols { grid-template-columns: 1fr 1fr; }
+    .cols > div:last-child { grid-column: 1 / -1; }
+  }
+</style>

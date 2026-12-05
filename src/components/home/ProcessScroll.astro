@@ -1,0 +1,57 @@
+---
+import { t, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="process section line-top" data-process>
+  <div class="wrap head">
+    <h2 class="t-1">{d.process.heading}</h2>
+    <p class="lead">{d.process.intro}</p>
+  </div>
+
+  <div class="pin" data-process-pin>
+    <div class="wrap progress"><span data-process-bar></span></div>
+    <ol class="track" data-process-track>
+      {d.process.steps.map((s) => (
+        <li class="step">
+          <span class="n num">{s.n}</span>
+          <span class="when">{s.when}</span>
+          <h3 class="t-2">{s.name}</h3>
+          <p class="text">{s.text}</p>
+          <p class="get"><span>{d.process.get}</span>{s.get}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <p class="wrap note">{d.process.note}</p>
+</section>
+
+<style>
+  .progress { margin-bottom: 40px; }
+  .progress span { display: block; height: 1px; width: 0; background: var(--grad); }
+  .track { display: grid; gap: 16px; padding-inline: var(--gutter); }
+  .step {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    padding: clamp(28px, 4vw, 44px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01));
+  }
+  .n { font: 600 clamp(48px, 6vw, 88px)/1 'Instrument Sans Variable', system-ui, sans-serif; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .when { color: var(--fg-3); font-size: 15px; }
+  .text { color: var(--fg-2); max-width: 30em; }
+  .get { display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 6px; }
+  .get span { font-size: 13px; color: var(--fg-3); }
+  .note { margin-top: 40px; font-size: 15px; color: var(--fg-3); max-width: 44em; }
+  @media (min-width: 1024px) {
+    .track { display: flex; gap: 28px; width: max-content; padding-inline: var(--gutter); }
+    .step { width: min(42vw, 540px); min-height: 440px; }
+    .note { margin-top: 56px; }
+  }
+</style>

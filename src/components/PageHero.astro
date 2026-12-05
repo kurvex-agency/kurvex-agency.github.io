@@ -1,0 +1,20 @@
+---
+import SplitTitle from './SplitTitle.astro';
+interface Props { title: string; lead?: string; class?: string }
+const { title, lead, class: cls = '' } = Astro.props;
+---
+
+<section class:list={['phero', cls]}>
+  <div class="wrap">
+    <SplitTitle as="h1" class="t-1" text={title} delay={150} />
+    {lead && <p class="lead" data-fade>{lead}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .phero { padding-top: calc(var(--nav-h) + clamp(64px, 10vw, 140px)); padding-bottom: clamp(40px, 6vw, 88px); }
+  .phero .wrap { display: grid; gap: 28px; }
+  .phero h1 { max-width: 12em; }
+  .phero .lead { max-width: 40em; }
+</style>

@@ -1,0 +1,60 @@
+---
+import ServiceArt from './ServiceArt.astro';
+import { href } from '../../data/site';
+import { t, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="services section" data-services>
+  <div class="wrap">
+    <div class="head">
+      <h2 class="t-1">{d.services.heading}</h2>
+      <p class="lead">{d.services.intro}</p>
+    </div>
+
+    <div class="index">
+      <ul class="rows">
+        {d.services.items.map((s, i) => (
+          <li class="row" data-service={i}>
+            <a class="row-link" href={`${href(lang, 'services/')}#${s.key}`}>
+              <span class="name t-2">{s.name}</span>
+              <span class="text">{s.short}</span>
+              <span class="inline-art"><ServiceArt kind={s.key} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="preview" data-preview aria-hidden="true">
+        {d.services.items.map((s, i) => (
+          <div class:list={['shot', { 'is-active': i === 0 }]} data-shot={i}><ServiceArt kind={s.key} /></div>
+        ))}
+      </div>
+    </div>
+
+    <a class="link all" href={href(lang, 'services/')}>{d.services.all}</a>
+  </div>
+</section>
+
+<style>
+  .index { display: grid; gap: 48px; align-items: start; }
+  .rows { border-top: 1px solid var(--line); }
+  .row { border-bottom: 1px solid var(--line); }
+  .row-link { display: grid; gap: 14px; padding: 34px 0; transition: padding 0.5s var(--ease); }
+  .name { transition: color 0.3s; }
+  .text { color: var(--fg-2); max-width: 34em; }
+  .inline-art { display: block; margin-top: 10px; }
+  .preview { display: none; position: sticky; top: calc(var(--nav-h) + 32px); aspect-ratio: 4 / 3; }
+  .shot { position: absolute; inset: 0; opacity: 0; transform: scale(0.96) translateY(10px); transition: opacity 0.6s var(--ease), transform 0.9s var(--ease); }
+  .shot.is-active { opacity: 1; transform: none; }
+  .all { margin-top: 40px; display: inline-block; }
+  @media (min-width: 1024px) {
+    .index { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; }
+    .inline-art { display: none; }
+    .preview { display: block; }
+    .row-link { padding: 40px 0; }
+    .row:hover .row-link { padding-inline-start: 18px; }
+    .services.has-hover .row:not(.is-active) .name { color: var(--fg-3); }
+  }
+</style>

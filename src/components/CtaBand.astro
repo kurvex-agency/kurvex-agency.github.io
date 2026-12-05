@@ -1,0 +1,47 @@
+---
+import { site, href, waLink } from '../data/site';
+import { t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+
+<section class="cta section">
+  <div class="light" aria-hidden="true"></div>
+  <div class="wrap in">
+    <h2 class="t-1">{d.cta.heading}</h2>
+    <p class="lead">{d.cta.lead}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href={href(lang, 'contact/')} data-magnetic>{d.cta.primary}</a>
+      <a class="btn btn-ghost" href={waLink(site.whatsapp)} target="_blank" rel="noopener" data-magnetic>{d.cta.secondary}</a>
+    </div>
+    <p class="phones">
+      {d.cta.or}
+      {site.phones.map((p, i) => (
+        <>
+          {i > 0 && <span class="sep" aria-hidden="true"> / </span>}
+          <a href={`tel:${p.e164}`} class="num link">{p.display}</a>
+        </>
+      ))}
+    </p>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
+  .light {
+    position: absolute;
+    inset-inline-end: -10%;
+    top: -20%;
+    width: min(60vw, 720px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(63, 211, 234, 0.16), rgba(143, 73, 216, 0.1) 40%, transparent 68%);
+    pointer-events: none;
+  }
+  .in { position: relative; display: grid; gap: 28px; justify-items: start; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+  .phones { color: var(--fg-3); font-size: 16px; }
+  .phones a { color: var(--fg-2); margin-inline: 6px; }
+  .sep { color: var(--fg-3); }
+</style>

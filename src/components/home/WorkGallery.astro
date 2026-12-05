@@ -1,0 +1,67 @@
+---
+import MockErp from '../mocks/MockErp.astro';
+import MockShop from '../mocks/MockShop.astro';
+import MockApp from '../mocks/MockApp.astro';
+import { projects } from '../../data/projects';
+import { href } from '../../data/site';
+import { t, type Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang; all?: boolean }
+const { lang, all = false } = Astro.props;
+const d = t(lang);
+const mocks = { erp: MockErp, shop: MockShop, app: MockApp } as const;
+---
+
+<section class:list={['work', all ? 'section-tight' : 'section']}>
+  <div class="wrap">
+    {!all && (
+      <div class="head">
+        <h2 class="t-1">{d.work.heading}</h2>
+        <p class="lead">{d.work.intro}</p>
+      </div>
+    )}
+
+    <ul class="gallery">
+      {projects.map((p, i) => {
+        const x = p.text[lang];
+        const Mock = mocks[p.mock];
+        return (
+          <li class={`item pos-${i % 3}`}>
+            <a class="card" href={href(lang, `work/${p.slug}/`)} data-tilt>
+              <div class="frame shot">
+                <div class="shot-in" data-parallax={i % 2 ? '0.05' : '-0.05'}><Mock /></div>
+              </div>
+              <div class="meta">
+                <span class="titles">
+                  <span class="name t-3">{x.name}</span>
+                  <span class="kind">{x.kind}</span>
+                </span>
+                <span class="tag">{d.work.showcase}</span>
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+
+    {!all && <a class="link all" href={href(lang, 'work/')}>{d.work.all}</a>}
+  </div>
+</section>
+
+<style>
+  .gallery { display: grid; gap: 56px; }
+  .card { display: grid; gap: 18px; }
+  .shot { transform-style: preserve-3d; transition: transform 0.6s var(--ease); }
+  .shot-in { will-change: transform; }
+  .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; min-width: 0; }
+  .kind { color: var(--fg-2); }
+  .tag { flex-shrink: 0; font-size: 12px; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 10px; }
+  .all { margin-top: 48px; display: inline-block; }
+  @media (min-width: 900px) {
+    .gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 40px; align-items: start; }
+    .pos-0 { grid-column: 1 / 8; }
+    .pos-1 { grid-column: 8 / 13; margin-top: clamp(48px, 12vw, 200px); }
+    .pos-2 { grid-column: 2 / 9; }
+  }
+</style>

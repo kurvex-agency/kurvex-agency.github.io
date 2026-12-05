@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import SplitTitle from '../../components/SplitTitle.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { site, waLink } from '../../data/site';
+import { langPaths, t, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+const lang = Astro.params.lang as Lang;
+const d = t(lang);
+---
+
+<Base lang={lang} route="contact/" title={d.meta.contact.title} description={d.meta.contact.description} page="contact">
+  <section class="contact">
+    <div class="wrap in">
+      <div class="info">
+        <SplitTitle as="h1" class="t-1" text={d.contact.heading} delay={150} />
+        <p class="lead" data-fade>{d.contact.lead}</p>
+
+        <ul class="phones" data-fade style="--d:650ms">
+          {site.phones.map((p) => (
+            <li>
+              <a class="big num" href={`tel:${p.e164}`}>{p.display}</a>
+              <span class="acts">
+                <a class="btn btn-ghost btn-sm" href={`tel:${p.e164}`}>{d.contact.call}</a>
+                <a class="btn btn-ghost btn-sm" href={waLink(p.e164.slice(1))} target="_blank" rel="noopener">{d.contact.whatsapp}</a>
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <dl class="meta" data-fade style="--d:800ms">
+          <div>
+            <dt>{d.contact.location}</dt>
+            <dd>
+              {d.contact.locationValue}<br />
+              <a class="link small" href={site.mapUrl} target="_blank" rel="noopener">{d.contact.map}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>{d.contact.follow}</dt>
+            <dd>
+              {site.social.map((s) => (
+                <a class="link" href={s.url} target="_blank" rel="noopener">{s.name} <span class="num">{s.handle}</span></a>
+              ))}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="form" data-fade style="--d:500ms">
+        <ContactForm lang={lang} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { padding-top: calc(var(--nav-h) + clamp(48px, 8vw, 120px)); padding-bottom: clamp(80px, 10vw, 160px); }
+  .in { display: grid; gap: 56px; align-items: start; }
+  .info { display: grid; gap: 28px; }
+  .phones { margin-top: 8px; border-bottom: 1px solid var(--line); }
+  .phones li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .big { font: 600 clamp(26px, 3vw, 40px)/1 'Instrument Sans Variable', system-ui, sans-serif; letter-spacing: -0.03em; color: var(--fg); transition: color 0.3s; }
+  .big:hover { color: var(--cyan); }
+  .acts { display: flex; gap: 8px; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0; }
+  dt { font-size: 13px; color: var(--fg-3); margin-bottom: 8px; }
+  dd { margin: 0; color: var(--fg-2); line-height: 1.7; }
+  .form { padding: clamp(24px, 3vw, 40px); border: 1px solid var(--line); border-radius: 28px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)); }
+  @media (min-width: 1000px) {
+    .in { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 96px; }
+  }
+  @media (max-width: 420px) { .meta { grid-template-columns: 1fr; } }
+</style>

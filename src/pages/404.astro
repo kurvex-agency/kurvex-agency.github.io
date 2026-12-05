@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import SplitTitle from '../components/SplitTitle.astro';
+import { href } from '../data/site';
+import { langs, langMeta, t } from '../i18n/ui';
+const d = t('en');
+---
+
+<Base lang="en" route="" title={d.meta.notFound.title} description={d.meta.notFound.description} page="404">
+  <section class="nf">
+    <div class="wrap in">
+      <SplitTitle as="h1" class="t-1" text={d.notFound.heading} delay={150} />
+      <p class="lead" data-fade>{d.notFound.text}</p>
+      <div class="langs" data-fade style="--d:700ms">
+        {langs.map((l) => (
+          <a class="btn btn-ghost" href={href(l)} lang={langMeta[l].code}>{langMeta[l].label}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 100svh; display: grid; align-items: center; padding-block: calc(var(--nav-h) + 40px) 80px; }
+  .in { display: grid; gap: 28px; justify-items: start; }
+  .langs { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

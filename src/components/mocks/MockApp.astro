@@ -1,0 +1,65 @@
+---
+// Sample field-sales app screen on a phone. Sample route.
+const stops = [
+  { name: 'Shara Market', time: '09:40', note: '31 items', state: 'done' },
+  { name: 'Nali Café', time: '10:15', note: '2 boxes', state: 'done' },
+  { name: 'Rand Clinic', time: '11:00', note: 'Collect 615,000 IQD', state: 'now' },
+  { name: 'Zagros Pharmacy', time: '11:45', note: 'New order', state: '' },
+  { name: 'Bakhtiyari Supermarket', time: '12:30', note: '46 items', state: '' },
+];
+---
+
+<div class="stage" dir="ltr" role="img" aria-label="Kurvex Field on a phone: today's delivery route with five stops, one collection due, and an offline badge with queued orders">
+  <div class="phone" aria-hidden="true">
+    <div class="screen">
+      <div class="status"><span>10:24</span><span class="sig"><i></i><i></i><i></i></span></div>
+      <div class="hd"><small>Today</small><b>Route 4</b><span class="count">Sulaymaniyah · 5 stops, 2 done</span></div>
+      <div class="offline">Offline. 3 orders queued, will sync.</div>
+      <ul>
+        {stops.map((s) => (
+          <li class={s.state}>
+            <span class="dot"></span>
+            <span class="info"><b>{s.name}</b><small>{s.note}</small></span>
+            <span class="time">{s.time}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="cta">Take order</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage {
+    display: grid;
+    place-items: center;
+    padding: 28px 16px 0;
+    background:
+      radial-gradient(70% 60% at 30% 20%, rgba(63, 211, 234, 0.16), transparent 70%),
+      radial-gradient(60% 60% at 90% 90%, rgba(143, 73, 216, 0.18), transparent 70%),
+      linear-gradient(160deg, #0b1130, #050920);
+    text-align: left;
+  }
+  .phone { width: min(100%, 250px); background: #0c1434; border: 1px solid rgba(255, 255, 255, 0.16); border-bottom: 0; border-radius: 30px 30px 0 0; padding: 9px 9px 0; }
+  .screen { background: #fff; color: #0b1230; border-radius: 22px 22px 0 0; padding: 12px 14px 14px; font: 12px/1.35 'Manrope Variable', system-ui, sans-serif; display: grid; gap: 10px; min-height: 360px; align-content: start; }
+  .status { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; }
+  .sig { display: flex; gap: 2px; align-items: flex-end; }
+  .sig i { width: 3px; background: #0b1230; border-radius: 1px; }
+  .sig i:nth-child(1) { height: 5px; } .sig i:nth-child(2) { height: 8px; } .sig i:nth-child(3) { height: 11px; opacity: 0.3; }
+  .hd { display: grid; gap: 2px; margin-top: 6px; }
+  .hd small { color: #4a5273; font-size: 11px; }
+  .hd b { font: 700 17px/1.15 'Syne Variable', system-ui, sans-serif; letter-spacing: -0.02em; }
+  .count { color: #4a5273; font-size: 11px; }
+  .offline { background: #fff3dc; color: #7a5200; border-radius: 8px; padding: 7px 10px; font-size: 11px; }
+  ul { display: grid; }
+  li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid #eef1f6; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #c9d0e6; }
+  li.done .dot { background: #136b36; border-color: #136b36; }
+  li.now .dot { background: linear-gradient(135deg, #3fd3ea, #8f49d8); border-color: transparent; box-shadow: 0 0 0 3px rgba(63, 211, 234, 0.25); }
+  .info { display: grid; }
+  .info b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info small { color: #4a5273; font-size: 11px; }
+  li.now .info small { color: #0b7f97; font-weight: 600; }
+  .time { font-variant-numeric: tabular-nums; color: #4a5273; font-size: 11px; }
+  .cta { margin-top: 4px; background: #0b1230; color: #fff; text-align: center; padding: 11px; border-radius: 10px; font-weight: 600; }
+</style>

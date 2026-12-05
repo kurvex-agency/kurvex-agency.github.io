@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Values from '../../components/home/Values.astro';
+import ProcessList from '../../components/ProcessList.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { langPaths, t, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+const lang = Astro.params.lang as Lang;
+const d = t(lang);
+---
+
+<Base lang={lang} route="about/" title={d.meta.about.title} description={d.meta.about.description} page="about">
+  <PageHero title={d.about.heading} lead={d.about.lead} />
+
+  <section class="story section-tight line-top">
+    <div class="wrap in">
+      <h2 class="t-2">{d.about.storyHeading}</h2>
+      <div class="prose">{d.about.story.map((p) => <p class="lead">{p}</p>)}</div>
+    </div>
+  </section>
+
+  <Values lang={lang} />
+  <ProcessList lang={lang} />
+
+  <section class="langs section line-top">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="t-2">{d.about.languagesHeading}</h2>
+        <p class="lead">{d.about.languagesText}</p>
+      </div>
+      <div class="tri">
+        <span lang="ckb" dir="rtl">ئێمە بە کوردی، عەرەبی و ئینگلیزی کار دەکەین.</span>
+        <span lang="ar" dir="rtl">نعمل بالكردية والعربية والإنجليزية.</span>
+        <span lang="en" dir="ltr">We work in Kurdish, Arabic and English.</span>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .in { display: grid; gap: 32px; align-items: start; }
+  .prose { display: grid; gap: 22px; }
+  .prose .lead { max-width: 34em; }
+  .tri { display: grid; gap: 18px; }
+  .tri span { display: block; font-size: clamp(26px, 3.4vw, 50px); line-height: 1.5; font-weight: 700; color: var(--fg); text-align: start; }
+  .tri [dir='rtl'] { font-family: 'Noto Kufi Arabic Variable', system-ui, sans-serif; }
+  .tri [lang='en'] { font-family: 'Instrument Sans Variable', system-ui, sans-serif; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+  .tri span:nth-child(2) { color: var(--fg-2); }
+  .tri span:nth-child(3) { color: var(--fg-3); }
+  @media (min-width: 900px) {
+    .in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; }
+  }
+</style>

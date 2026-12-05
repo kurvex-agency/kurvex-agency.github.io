@@ -1,0 +1,25 @@
+---
+import { t, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const words = t(lang).statement.split(' ');
+---
+
+<section class="statement section">
+  <div class="wrap">
+    <p class="st" data-statement>
+      {words.map((w) => (
+        <>
+          <span class="sw">{w}</span>{' '}
+        </>
+      ))}
+    </p>
+  </div>
+</section>
+
+<style>
+  .st { font: 500 clamp(26px, 3.7vw, 54px)/1.18 var(--display); letter-spacing: -0.025em; max-width: 21em; text-wrap: pretty; }
+  html[dir='rtl'] .st { font-weight: 600; letter-spacing: 0; line-height: 1.6; }
+  .sw { opacity: 0.16; }
+  html.no-js .sw { opacity: 1; }
+</style>

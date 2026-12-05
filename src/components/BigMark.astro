@@ -1,0 +1,61 @@
+---
+// The hero object: the Kurvex mark as layered light, tilting with the pointer. Depth per layer
+// drives the parallax in scripts/app.ts.
+---
+
+<div class="orb-wrap">
+  <div class="orb" data-orb aria-hidden="true">
+    <div class="glow"></div>
+    <svg class="layer" viewBox="0 0 100 100" data-depth="0.25" overflow="visible">
+      <path d="M50 -8 108 50 50 108 -8 50Z" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="0.6" />
+      <path d="M50 -22 122 50 50 122 -22 50Z" fill="none" stroke="rgba(255,255,255,.04)" stroke-width="0.6" />
+    </svg>
+    <svg class="layer" viewBox="0 0 100 100" data-depth="0.6" overflow="visible">
+      <defs>
+        <linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd3ea" /><stop offset="1" stop-color="#4f8de8" /></linearGradient>
+      </defs>
+      <path d="M50 5 95 50 50 95 5 50Z" fill="none" stroke="url(#bg1)" stroke-width="4.5" />
+      <path class="tracer" pathLength="100" d="M50 5 95 50 50 95 5 50Z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M38.8 10.2 10.2 38.8M61.2 89.8 89.8 61.2" fill="none" stroke="#8f49d8" stroke-width="2.4" stroke-linecap="round" />
+    </svg>
+    <svg class="layer" viewBox="0 0 100 100" data-depth="1" overflow="visible">
+      <defs>
+        <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f49d8" /><stop offset="1" stop-color="#3fd3ea" /></linearGradient>
+      </defs>
+      <path d="M50 19 81 50 50 81 19 50Z" fill="none" stroke="url(#bg2)" stroke-width="3.2" />
+      <path class="tracer slow" pathLength="100" d="M50 19 81 50 50 81 19 50Z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M59.5 21.5 78.5 40.5M40.5 78.5 21.5 59.5" fill="none" stroke="#3fd3ea" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    <svg class="layer" viewBox="0 0 100 100" data-depth="1.6" overflow="visible">
+      <defs><clipPath id="bk"><rect x="30" y="36" width="40" height="28" /></clipPath></defs>
+      <g clip-path="url(#bk)" fill="none" stroke="#fff" stroke-width="7">
+        <path d="M44 32v36" /><path d="M44 52 64 32" /><path d="M44 45 65 68" />
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .orb-wrap { perspective: 1400px; display: grid; place-items: center; }
+  .orb {
+    position: relative;
+    width: min(76vw, 600px);
+    aspect-ratio: 1;
+    transform-style: preserve-3d;
+    animation: float 7s ease-in-out infinite;
+  }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+  .glow {
+    position: absolute;
+    inset: -22%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(63, 211, 234, 0.3), rgba(79, 141, 232, 0.16) 34%, rgba(143, 73, 216, 0.1) 52%, transparent 68%);
+    animation: pulse 6s ease-in-out infinite;
+    transform: translateZ(-40px);
+  }
+  .tracer { stroke-dasharray: 10 90; opacity: 0.9; animation: trace 5s linear infinite; }
+  .tracer.slow { stroke-dasharray: 8 92; animation-duration: 7s; animation-direction: reverse; }
+  @keyframes trace { to { stroke-dashoffset: -100; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  @keyframes pulse { 0%, 100% { opacity: 0.85; transform: translateZ(-40px) scale(1); } 50% { opacity: 1; transform: translateZ(-40px) scale(1.06); } }
+</style>

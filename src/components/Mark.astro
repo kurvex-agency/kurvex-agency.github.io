@@ -1,0 +1,43 @@
+---
+// The Kurvex diamond mark, redrawn as SVG so it stays sharp at every size.
+interface Props {
+  size?: number;
+  class?: string;
+  /** Give a label when the mark stands alone; leave it out when text sits beside it. */
+  label?: string;
+}
+const { size = 36, class: cls, label } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+---
+
+<svg
+  class={cls}
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={`a${uid}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fd3ea"></stop>
+      <stop offset="1" stop-color="#4f8de8"></stop>
+    </linearGradient>
+    <linearGradient id={`b${uid}`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8f49d8"></stop>
+      <stop offset="1" stop-color="#3fd3ea"></stop>
+    </linearGradient>
+    <clipPath id={`c${uid}`}><rect x="30" y="36" width="40" height="28"></rect></clipPath>
+  </defs>
+  <path d="M50 5 95 50 50 95 5 50Z" fill="none" stroke={`url(#a${uid})`} stroke-width="5"></path>
+  <path d="M50 19 81 50 50 81 19 50Z" fill="none" stroke={`url(#b${uid})`} stroke-width="3.5"></path>
+  <path d="M38.8 10.2 10.2 38.8M61.2 89.8 89.8 61.2" fill="none" stroke="#8f49d8" stroke-width="2.6" stroke-linecap="round"></path>
+  <path d="M59.5 21.5 78.5 40.5M40.5 78.5 21.5 59.5" fill="none" stroke="#3fd3ea" stroke-width="2.2" stroke-linecap="round"></path>
+  <g clip-path={`url(#c${uid})`} fill="none" stroke="#fff" stroke-width="7">
+    <path d="M44 32v36"></path>
+    <path d="M44 52 64 32"></path>
+    <path d="M44 45 65 68"></path>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import WorkGallery from '../../../components/home/WorkGallery.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { langPaths, t, type Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+const lang = Astro.params.lang as Lang;
+const d = t(lang);
+---
+
+<Base lang={lang} route="work/" title={d.meta.work.title} description={d.meta.work.description} page="work">
+  <PageHero title={d.work.heading} lead={d.work.intro} />
+  <WorkGallery lang={lang} all />
+  <CtaBand lang={lang} />
+</Base>

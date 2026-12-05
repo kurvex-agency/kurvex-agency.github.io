@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceArt from '../../components/home/ServiceArt.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { langPaths, t, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+const lang = Astro.params.lang as Lang;
+const d = t(lang);
+---
+
+<Base lang={lang} route="services/" title={d.meta.services.title} description={d.meta.services.description} page="services">
+  <PageHero title={d.services.heading} lead={d.services.intro} />
+
+  <section class="svc">
+    <div class="wrap">
+      {d.services.items.map((s) => (
+        <article class="block" id={s.key}>
+          <div class="art"><ServiceArt kind={s.key} /></div>
+          <div class="text">
+            <h2 class="t-2">{s.name}</h2>
+            <p class="lead">{s.short}</p>
+            <ul class="points">{s.points.map((p) => <li>{p}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <Faq lang={lang} />
+  <CtaBand lang={lang} />
+</Base>
+
+<style>
+  .block {
+    display: grid;
+    gap: 32px;
+    padding-block: clamp(48px, 6vw, 96px);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--nav-h) + 16px);
+    align-items: center;
+  }
+  .text { display: grid; gap: 22px; }
+  .points { margin-top: 8px; }
+  .points li { position: relative; padding: 13px 0 13px 24px; border-top: 1px solid var(--line); color: var(--fg-2); }
+  html[dir='rtl'] .points li { padding: 13px 24px 13px 0; }
+  .points li::before { content: ''; position: absolute; inset-inline-start: 0; top: 1.35em; width: 7px; height: 7px; border-radius: 50%; background: var(--grad); }
+  @media (min-width: 900px) {
+    .block { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 72px; }
+    .block:nth-child(even) .art { order: 2; }
+  }
+</style>
